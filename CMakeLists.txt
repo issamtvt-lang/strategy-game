@@ -17,7 +17,7 @@ FetchContent_Declare(
     GIT_SUBMODULES_RECURSE TRUE
 )
 
-# SDL2 (نافذة النظام)
+# SDL2
 set(SDL_TEST OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     SDL2
@@ -30,3 +30,9 @@ FetchContent_MakeAvailable(bgfx_cmake SDL2)
 
 add_executable(StrategyGame src/main.cpp)
 target_link_libraries(StrategyGame PRIVATE bgfx SDL2::SDL2)
+
+# إضافة مسارات ملفات رأس bgfx إلى المشروع
+get_target_property(BGFX_INCLUDES bgfx INTERFACE_INCLUDE_DIRECTORIES)
+if(BGFX_INCLUDES)
+    target_include_directories(StrategyGame PRIVATE ${BGFX_INCLUDES})
+endif()
