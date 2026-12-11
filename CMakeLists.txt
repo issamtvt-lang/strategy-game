@@ -9,11 +9,11 @@ include(FetchContent)
 # bgfx
 set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(BGFX_CUSTOM_TARGETS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     bgfx_cmake
     GIT_REPOSITORY https://github.com/bkaradzic/bgfx.cmake.git
-    GIT_TAG master
-    GIT_SHALLOW TRUE
+    GIT_TAG v1.129.8940-495
     GIT_SUBMODULES_RECURSE TRUE
 )
 
@@ -30,17 +30,3 @@ FetchContent_MakeAvailable(bgfx_cmake SDL2)
 
 add_executable(StrategyGame src/main.cpp)
 target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
-
-target_include_directories(StrategyGame PRIVATE
-    ${bgfx_cmake_SOURCE_DIR}/bgfx/include
-    ${bgfx_cmake_SOURCE_DIR}/bx/include
-    ${bgfx_cmake_SOURCE_DIR}/bimg/include
-)
-
-# تشخيص: يظهر في سجل البناء
-message(STATUS "SRC = ${bgfx_cmake_SOURCE_DIR}")
-if(EXISTS "${bgfx_cmake_SOURCE_DIR}/bgfx/include/bgfx/platform.h")
-    message(STATUS "FOUND platform.h")
-else()
-    message(STATUS "MISSING platform.h")
-endif()
