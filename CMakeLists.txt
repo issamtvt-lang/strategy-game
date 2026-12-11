@@ -29,11 +29,18 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(bgfx_cmake SDL2)
 
 add_executable(StrategyGame src/main.cpp)
-target_link_libraries(StrategyGame PRIVATE bgfx SDL2::SDL2)
+target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
 
-# مسارات ملفات رأس bgfx وbx وbimg مباشرة من مجلد المكتبة
 target_include_directories(StrategyGame PRIVATE
     ${bgfx_cmake_SOURCE_DIR}/bgfx/include
     ${bgfx_cmake_SOURCE_DIR}/bx/include
     ${bgfx_cmake_SOURCE_DIR}/bimg/include
 )
+
+# تشخيص: يظهر في سجل البناء
+message(STATUS "SRC = ${bgfx_cmake_SOURCE_DIR}")
+if(EXISTS "${bgfx_cmake_SOURCE_DIR}/bgfx/include/bgfx/platform.h")
+    message(STATUS "FOUND platform.h")
+else()
+    message(STATUS "MISSING platform.h")
+endif()
