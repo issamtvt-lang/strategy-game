@@ -26,4 +26,7 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 
-FetchContent_MakeAvailable(bgfx_cmake
+FetchContent_MakeAvailable(bgfx_cmake SDL2)
+
+add_executable(StrategyGame src/main.cpp)
+target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
