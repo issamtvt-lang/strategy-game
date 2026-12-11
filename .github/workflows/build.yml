@@ -14,3 +14,7 @@ jobs:
         run: cmake -S . -B build
       - name: Build
         run: cmake --build build --config Release
+      - name: Find platform.h
+        if: always()
+        shell: pwsh
+        run: Get-ChildItem -Path build -Recurse -Filter platform.h | Select-Object -ExpandProperty FullName
