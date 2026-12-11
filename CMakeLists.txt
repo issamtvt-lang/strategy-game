@@ -9,11 +9,11 @@ include(FetchContent)
 # bgfx
 set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-set(BGFX_CUSTOM_TARGETS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     bgfx_cmake
     GIT_REPOSITORY https://github.com/bkaradzic/bgfx.cmake.git
-    GIT_TAG v1.129.8940-495
+    GIT_TAG master
+    GIT_SHALLOW FALSE
     GIT_SUBMODULES_RECURSE TRUE
 )
 
@@ -26,7 +26,4 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 
-FetchContent_MakeAvailable(bgfx_cmake SDL2)
-
-add_executable(StrategyGame src/main.cpp)
-target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
+FetchContent_MakeAvailable(bgfx_cmake
