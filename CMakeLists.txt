@@ -31,12 +31,15 @@ FetchContent_MakeAvailable(bgfx_cmake SDL2)
 add_executable(StrategyGame src/main.cpp)
 target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
 
-# البحث التلقائي عن مجلدات ملفات الرأس (مع طباعة النتائج للتشخيص)
-file(GLOB_RECURSE BGFX_PLATFORM_H "${bgfx_cmake_SOURCE_DIR}/*/bgfx/platform.h")
-file(GLOB_RECURSE BX_BX_H "${bgfx_cmake_SOURCE_DIR}/*/bx/bx.h")
-file(GLOB_RECURSE BIMG_BIMG_H "${bgfx_cmake_SOURCE_DIR}/*/bimg/bimg.h")
+# بحث تلقائي صحيح عن ملفات الرأس في أي عمق داخل مجلد المكتبة
+file(GLOB_RECURSE BGFX_PLATFORM_H "${bgfx_cmake_SOURCE_DIR}/platform.h")
+file(GLOB_RECURSE BX_BX_H "${bgfx_cmake_SOURCE_DIR}/bx.h")
+file(GLOB_RECURSE BIMG_BIMG_H "${bgfx_cmake_SOURCE_DIR}/bimg.h")
 
-message(STATUS "bgfx_cmake_SOURCE_DIR = ${bgfx_cmake_SOURCE_DIR}")
+list(FILTER BGFX_PLATFORM_H INCLUDE REGEX "/bgfx/platform\\.h$")
+list(FILTER BX_BX_H INCLUDE REGEX "/bx/bx\\.h$")
+list(FILTER BIMG_BIMG_H INCLUDE REGEX "/bimg/bimg\\.h$")
+
 message(STATUS "BGFX_PLATFORM_H = ${BGFX_PLATFORM_H}")
 message(STATUS "BX_BX_H = ${BX_BX_H}")
 message(STATUS "BIMG_BIMG_H = ${BIMG_BIMG_H}")
