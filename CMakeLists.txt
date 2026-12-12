@@ -1,55 +1,52 @@
-cmake_minimum_required(VERSION 3.16)
-project(StrategyGame LANGUAGES CXX)
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
+#include <SDL_syswm.h>
+#include <bgfx/bgfx.h>
+#if __has_include(<bgfx/platform.h>)
+#include <bgfx/platform.h>
+#endif
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+int main(int, char**) {
+    constexpr int kWidth = 1280;
+    constexpr int kHeight = 720;
 
-include(FetchContent)
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
 
-# bgfx
-set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(
-    bgfx_cmake
-    GIT_REPOSITORY https://github.com/bkaradzic/bgfx.cmake.git
-    GIT_TAG master
-    GIT_SHALLOW TRUE
-    GIT_SUBMODULES_RECURSE TRUE
-)
+    SDL_Window* window = SDL_CreateWindow(
+        "Strategy Game",
+        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        kWidth, kHeight, SDL_WINDOW_SHOWN);
+    if (!window) return 1;
 
-# SDL2
-set(SDL_TEST OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(
-    SDL2
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG release-2.30.0
-    GIT_SHALLOW TRUE
-)
+    SDL_SysWMinfo wmi;
+    SDL_VERSION(&wmi.version);
+    SDL_GetWindowWMInfo(window, &wmi);
 
-FetchContent_MakeAvailable(bgfx_cmake SDL2)
+    bgfx::Init init;
+    init.type = bgfx::RendererType::Count; // اختيار تلقائي للعتاد
+#if defined(_WIN32)
+    init.platformData.nwh = wmi.info.win.window;
+#endif
+    init.resolution.width = kWidth;
+    init.resolution.height = kHeight;
+    init.resolution.reset = BGFX_RESET_VSYNC;
+    if (!bgfx::init(init)) return 1;
 
-add_executable(StrategyGame src/main.cpp)
-target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
+    bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x1e3a5fff);
+    bgfx::setViewRect(0, 0, 0, kWidth, kHeight);
 
-# البحث في كل مجلد _deps (حيث تُنزَّل المكتبات)
-set(DEPS_DIR "${CMAKE_BINARY_DIR}/_deps")
-file(GLOB DEPS_CHILDREN LIST_DIRECTORIES true "${DEPS_DIR}/*")
-message(STATUS "DEPS_CHILDREN = ${DEPS_CHILDREN}")
+    bool running = true;
+    while (running) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT) running = false;
+        }
+        bgfx::touch(0);
+        bgfx::frame();
+    }
 
-file(GLOB_RECURSE BGFX_PLATFORM_H "${DEPS_DIR}/platform.h")
-file(GLOB_RECURSE BX_BX_H "${DEPS_DIR}/bx.h")
-file(GLOB_RECURSE BIMG_BIMG_H "${DEPS_DIR}/bimg.h")
-
-list(FILTER BGFX_PLATFORM_H INCLUDE REGEX "/bgfx/platform\\.h$")
-list(FILTER BX_BX_H INCLUDE REGEX "/bx/bx\\.h$")
-list(FILTER BIMG_BIMG_H INCLUDE REGEX "/bimg/bimg\\.h$")
-
-message(STATUS "BGFX_PLATFORM_H = ${BGFX_PLATFORM_H}")
-message(STATUS "BX_BX_H = ${BX_BX_H}")
-message(STATUS "BIMG_BIMG_H = ${BIMG_BIMG_H}")
-
-foreach(H ${BGFX_PLATFORM_H} ${BX_BX_H} ${BIMG_BIMG_H})
-    get_filename_component(D1 "${H}" DIRECTORY)
-    get_filename_component(D2 "${D1}" DIRECTORY)
-    target_include_directories(StrategyGame PRIVATE "${D2}")
-endforeach()
+    bgfx::shutdown();
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 0;
+}
