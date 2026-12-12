@@ -31,10 +31,14 @@ FetchContent_MakeAvailable(bgfx_cmake SDL2)
 add_executable(StrategyGame src/main.cpp)
 target_link_libraries(StrategyGame PRIVATE bgfx bx bimg SDL2::SDL2)
 
-# بحث تلقائي صحيح عن ملفات الرأس في أي عمق داخل مجلد المكتبة
-file(GLOB_RECURSE BGFX_PLATFORM_H "${bgfx_cmake_SOURCE_DIR}/platform.h")
-file(GLOB_RECURSE BX_BX_H "${bgfx_cmake_SOURCE_DIR}/bx.h")
-file(GLOB_RECURSE BIMG_BIMG_H "${bgfx_cmake_SOURCE_DIR}/bimg.h")
+# البحث في كل مجلد _deps (حيث تُنزَّل المكتبات)
+set(DEPS_DIR "${CMAKE_BINARY_DIR}/_deps")
+file(GLOB DEPS_CHILDREN LIST_DIRECTORIES true "${DEPS_DIR}/*")
+message(STATUS "DEPS_CHILDREN = ${DEPS_CHILDREN}")
+
+file(GLOB_RECURSE BGFX_PLATFORM_H "${DEPS_DIR}/platform.h")
+file(GLOB_RECURSE BX_BX_H "${DEPS_DIR}/bx.h")
+file(GLOB_RECURSE BIMG_BIMG_H "${DEPS_DIR}/bimg.h")
 
 list(FILTER BGFX_PLATFORM_H INCLUDE REGEX "/bgfx/platform\\.h$")
 list(FILTER BX_BX_H INCLUDE REGEX "/bx/bx\\.h$")
