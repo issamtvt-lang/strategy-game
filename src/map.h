@@ -8,7 +8,7 @@ namespace game {
 
 constexpr int kMapSize = 64;          // خريطة 64×64 في المرحلة الأولى
 constexpr float kTileWidth = 64.0f;   // عرض البلاطة قبل الزوم (بكسل)
-constexpr float kTileHeight = 49.0f;  // ارتفاع البلاطة: منظور مائل بزاوية ~50° (نسبة ~1.3:1)
+constexpr float kTileHeight = 40.0f;  // ارتفاع البلاطة: منظور مائل بزاوية ~38° (نسبة 1.6:1)
 
 enum class Terrain : unsigned char {
     Land,
