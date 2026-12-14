@@ -1,0 +1,58 @@
+// نموذج المتصفح: يعرض خريطة 64x64 بالمربعات، ويكشف الدوال للواجهة عبر WebAssembly.
+#include "map.h"
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#else
+#define EMSCRIPTEN_KEEPALIVE
+#endif
+
+namespace {
+game::Map g_map;
+game::Camera g_camera;
+
+// خريطة تجريبية: بحيرة في الوسط وغابة في الزاوية، لاختبار الألوان والتقاطع.
+void build_demo_map() {
+    for (int y = 20; y < 26; ++y)
+        for (int x = 20; x < 28; ++x)
+            g_map.set(x, y, game::Terrain::Water);
+    for (int y = 4; y < 14; ++y)
+        for (int x = 44; x < 60; ++x)
+            g_map.set(x, y, game::Terrain::Forest);
+}
+}  // namespace
+
+extern "C" {
+
+EMSCRIPTEN_KEEPALIVE int map_size() { return game::kMapSize; }
+
+// 0 = أرض، 1 = ماء، 2 = غابة
+EMSCRIPTEN_KEEPALIVE int terrain_at(int x, int y) {
+    return static_cast<int>(g_map.at(x, y));
+}
+
+EMSCRIPTEN_KEEPALIVE float tile_screen_x(float tx, float ty, float screenW, float screenH) {
+    float sx = 0.0f, sy = 0.0f;
+    game::tileToScreen(tx, ty, g_camera, screenW, screenH, sx, sy);
+    return sx;
+}
+
+EMSCRIPTEN_KEEPALIVE float tile_screen_y(float tx, float ty, float screenW, float screenH) {
+    float sx = 0.0f, sy = 0.0f;
+    game::tileToScreen(tx, ty, g_camera, screenW, screenH, sx, sy);
+    return sy;
+}
+
+EMSCRIPTEN_KEEPALIVE void camera_zoom_set(float z) { g_camera.setZoom(z); }
+EMSCRIPTEN_KEEPALIVE float camera_zoom_get() { return g_camera.zoom; }
+EMSCRIPTEN_KEEPALIVE void camera_pan(float dx, float dy) {
+    g_camera.panX += dx;
+    g_camera.panY += dy;
+}
+
+}  // extern "C"
+
+int main() {
+    build_demo_map();
+    return 0;
+}
