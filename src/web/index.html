@@ -80,6 +80,16 @@ createModule().then((M) => {
     zoomSet(next);
     draw();
   }, { passive: false });
+  addEventListener('keydown', (e) => {
+    const step = 60 / zoomGet();
+    const keys = {
+      ArrowLeft: [step, 0], a: [step, 0], A: [step, 0],
+      ArrowRight: [-step, 0], d: [-step, 0], D: [-step, 0],
+      ArrowUp: [0, step], w: [0, step], W: [0, step],
+      ArrowDown: [0, -step], s: [0, -step], S: [0, -step],
+    };
+    if (keys[e.key]) { e.preventDefault(); pan(keys[e.key][0], keys[e.key][1]); draw(); }
+  });
   addEventListener('resize', resize);
   resize();
 });

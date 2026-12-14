@@ -54,5 +54,10 @@ EMSCRIPTEN_KEEPALIVE void camera_pan(float dx, float dy) {
 
 int main() {
     build_demo_map();
+    // الكاميرا تبدأ على مركز الخريطة بأبعد تكبير لرؤية أكبر جزء منها.
+    const float centerTile = game::kMapSize / 2.0f;
+    g_camera.setZoom(game::Camera::kMinZoom);
+    g_camera.panX = -(centerTile - centerTile) * (game::kTileWidth * 0.5f);
+    g_camera.panY = -(centerTile + centerTile) * (game::kTileHeight * 0.5f);
     return 0;
 }
