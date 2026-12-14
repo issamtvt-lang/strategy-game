@@ -64,32 +64,42 @@ createModule().then((M) => {
     }
   }
 
-  let dragging = false, lastX = 0, lastY = 0;
-  cv.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
-  addEventListener('mouseup', () => { dragging = false; });
-  addEventListener('mousemove', (e) => {
-    if (!dragging) return;
-    const z = zoomGet();
-    pan((e.clientX - lastX) / z, (e.clientY - lastY) / z);
-    lastX = e.clientX; lastY = e.clientY;
-    draw();
+  // التحريك: بوضع المؤشر عند حافة الشاشة أو بالأسهم/WASD. السحب مخصص للتحديد لاحقًا.
+  const EDGE = 32;          // عرض منطقة الحافة بالبكسل
+  const SPEED = 900;        // سرعة التحريك بالبكسل في الثانية
+  const held = new Set();
+  let mouseX = -1, mouseY = -1;
+  addEventListener('keydown', (e) => {
+    if (e.key.startsWith('Arrow') || 'wasdWASD'.includes(e.key)) { e.preventDefault(); held.add(e.key.toLowerCase()); }
   });
+  addEventListener('keyup', (e) => held.delete(e.key.toLowerCase()));
+  addEventListener('blur', () => { held.clear(); mouseX = mouseY = -1; });
+  cv.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+  cv.addEventListener('mouseleave', () => { mouseX = mouseY = -1; });
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();
     const next = Math.min(2.5, Math.max(0.5, zoomGet() * (e.deltaY < 0 ? 1.1 : 0.9)));
     zoomSet(next);
     draw();
   }, { passive: false });
-  addEventListener('keydown', (e) => {
-    const step = 60 / zoomGet();
-    const keys = {
-      ArrowLeft: [step, 0], a: [step, 0], A: [step, 0],
-      ArrowRight: [-step, 0], d: [-step, 0], D: [-step, 0],
-      ArrowUp: [0, step], w: [0, step], W: [0, step],
-      ArrowDown: [0, -step], s: [0, -step], S: [0, -step],
-    };
-    if (keys[e.key]) { e.preventDefault(); pan(keys[e.key][0], keys[e.key][1]); draw(); }
-  });
+
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    let dx = 0, dy = 0;   // الاتجاه الذي تتحرك إليه الرؤية على الشاشة
+    if (held.has('arrowleft') || held.has('a') || (mouseX >= 0 && mouseX < EDGE)) dx += 1;
+    if (held.has('arrowright') || held.has('d') || (mouseX >= 0 && mouseX > innerWidth - EDGE)) dx -= 1;
+    if (held.has('arrowup') || held.has('w') || (mouseY >= 0 && mouseY < EDGE)) dy += 1;
+    if (held.has('arrowdown') || held.has('s') || (mouseY >= 0 && mouseY > innerHeight - EDGE)) dy -= 1;
+    if (dx || dy) {
+      const k = SPEED * dt / zoomGet();
+      pan(dx * k, dy * k);
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
   addEventListener('resize', resize);
   resize();
 });
