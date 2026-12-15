@@ -156,6 +156,7 @@ EMSCRIPTEN_KEEPALIVE int select_at(float sx, float sy, float screenW, float scre
 
 int main() {
     build_demo_map();
+    build_demo_entities();
     g_camera.setZoom(game::Camera::kMinZoom);
     return 0;
 }
