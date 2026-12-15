@@ -26,6 +26,7 @@ createModule().then((M) => {
   const zoomSet = M.cwrap('camera_zoom_set', null, ['number']);
   const zoomGet = M.cwrap('camera_zoom_get', 'number', []);
   const pan = M.cwrap('camera_pan', null, ['number', 'number']);
+  const clamp = M.cwrap('camera_clamp', null, ['number', 'number']);
 
   function resize() {
     cv.width = innerWidth * devicePixelRatio;
@@ -80,6 +81,7 @@ createModule().then((M) => {
     e.preventDefault();
     const next = Math.min(2.5, Math.max(0.5, zoomGet() * (e.deltaY < 0 ? 1.1 : 0.9)));
     zoomSet(next);
+    clamp(innerWidth, innerHeight);
     draw();
   }, { passive: false });
 
@@ -95,6 +97,7 @@ createModule().then((M) => {
     if (dx || dy) {
       const k = SPEED * dt / zoomGet();
       pan(dx * k, dy * k);
+      clamp(innerWidth, innerHeight);
       draw();
     }
     requestAnimationFrame(tick);

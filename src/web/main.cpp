@@ -50,6 +50,22 @@ EMSCRIPTEN_KEEPALIVE void camera_pan(float dx, float dy) {
     g_camera.panY += dy;
 }
 
+// يحصر الكاميرا بحيث تبقى الخريطة مرئية جزئيًا على الأقل، فلا تستمر الحركة بعد انتهائها.
+EMSCRIPTEN_KEEPALIVE void camera_clamp(float screenW, float screenH) {
+    const float n = static_cast<float>(game::kMapSize);
+    const float halfW = screenW * 0.5f / g_camera.zoom;
+    const float halfH = screenH * 0.5f / g_camera.zoom;
+    // حدود الخريطة في الإحداثيات المعزولة (قبل الإزاحة والتكبير)
+    const float minIsoX = -n * game::kTileWidth * 0.5f;
+    const float maxIsoX = n * game::kTileWidth * 0.5f;
+    const float minIsoY = 0.0f;
+    const float maxIsoY = 2.0f * n * game::kTileHeight * 0.5f;
+    if (g_camera.panX < -halfW - maxIsoX) g_camera.panX = -halfW - maxIsoX;
+    if (g_camera.panX > halfW - minIsoX) g_camera.panX = halfW - minIsoX;
+    if (g_camera.panY < -halfH - maxIsoY) g_camera.panY = -halfH - maxIsoY;
+    if (g_camera.panY > halfH - minIsoY) g_camera.panY = halfH - minIsoY;
+}
+
 }  // extern "C"
 
 int main() {
