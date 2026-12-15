@@ -2,9 +2,18 @@ name: Web build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/browser-prototype]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   web:
@@ -31,3 +40,18 @@ jobs:
         with:
           name: strategy-web
           path: web/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/browser-prototype'
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
