@@ -1,0 +1,57 @@
+name: Web build
+
+on:
+  push:
+    branches: [main, feature/browser-prototype]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+
+      - name: Build WebAssembly
+        run: |
+          mkdir -p web
+          emcc src/web/main.cpp -std=c++17 -I src -O2 \
+            -sMODULARIZE=1 -sEXPORT_NAME=createModule -sSINGLE_FILE=1 \
+            -sEXPORTED_FUNCTIONS=_map_size,_terrain_at,_tile_screen_x,_tile_screen_y,_camera_zoom_set,_camera_zoom_get,_camera_pan,_camera_clamp \
+            -sEXPORTED_RUNTIME_METHODS=cwrap \
+            -o web/strategy.js
+          cp src/web/index.html web/index.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strategy-web
+          path: web/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/browser-prototype'
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
