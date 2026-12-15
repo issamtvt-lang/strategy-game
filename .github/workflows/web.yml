@@ -31,7 +31,7 @@ jobs:
           mkdir -p web
           emcc src/web/main.cpp -std=c++17 -I src -O2 \
             -sMODULARIZE=1 -sEXPORT_NAME=createModule -sSINGLE_FILE=1 \
-            -sEXPORTED_FUNCTIONS=_map_size,_terrain_at,_tile_screen_x,_tile_screen_y,_camera_zoom_set,_camera_zoom_get,_camera_pan,_camera_clamp,_camera_focus_tile,_entity_count,_entity_x,_entity_y,_entity_kind,_entity_team,_entity_selected,_select_at \
+            -sEXPORTED_FUNCTIONS=_map_size,_terrain_at,_tile_screen_x,_tile_screen_y,_camera_zoom_set,_camera_zoom_get,_camera_pan,_camera_clamp,_camera_focus_tile,_game_init,_entity_count,_entity_x,_entity_y,_entity_kind,_entity_team,_entity_selected,_select_at \
             -sEXPORTED_RUNTIME_METHODS=cwrap \
             -o web/strategy.js
           cp src/web/index.html web/index.html

@@ -154,9 +154,13 @@ EMSCRIPTEN_KEEPALIVE int select_at(float sx, float sy, float screenW, float scre
 
 }  // extern "C"
 
-int main() {
+// إعداد اللعبة يتم صراحةً من الصفحة، ولا يعتمد على تشغيل main() تلقائيًا.
+EMSCRIPTEN_KEEPALIVE void game_init() {
     build_demo_map();
     build_demo_entities();
     g_camera.setZoom(game::Camera::kMinZoom);
+}
+
+int main() {
     return 0;
 }
