@@ -114,6 +114,12 @@ EMSCRIPTEN_KEEPALIVE float tile_screen_y(float tx, float ty, float screenW, floa
 
 EMSCRIPTEN_KEEPALIVE void camera_zoom_set(float z) { g_camera.setZoom(z); }
 EMSCRIPTEN_KEEPALIVE float camera_zoom_get() { return g_camera.zoom; }
+// يضع مركز الخريطة في مركز الشاشة. الإزاحة قبل التكبير، لذلك لا تعتمد على الزوم.
+EMSCRIPTEN_KEEPALIVE void camera_center() {
+    g_camera.panX = 0.0f;
+    g_camera.panY = -static_cast<float>(game::kMapSize) * game::kTileHeight * 0.5f;
+}
+
 EMSCRIPTEN_KEEPALIVE void camera_pan(float dx, float dy) {
     g_camera.panX += dx;
     g_camera.panY += dy;
@@ -149,10 +155,6 @@ EMSCRIPTEN_KEEPALIVE int select_at(float sx, float sy, float screenW, float scre
 
 int main() {
     build_demo_map();
-    build_demo_entities();
-    // الكاميرا تبدأ على مركز الخريطة بأبعد تكبير لرؤية أكبر جزء منها.
     g_camera.setZoom(game::Camera::kMinZoom);
-    g_camera.panX = 0.0f;
-    g_camera.panY = -(static_cast<float>(game::kMapSize)) * game::kTileHeight * 0.5f;
     return 0;
 }

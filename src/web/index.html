@@ -30,6 +30,7 @@ createModule().then((M) => {
   const zoomGet = M.cwrap('camera_zoom_get', 'number', []);
   const pan = M.cwrap('camera_pan', null, ['number', 'number']);
   const clamp = M.cwrap('camera_clamp', null, ['number', 'number']);
+  const center = M.cwrap('camera_center', null, []);
   const entityCount = M.cwrap('entity_count', 'number', []);
   const entityX = M.cwrap('entity_x', 'number', ['number']);
   const entityY = M.cwrap('entity_y', 'number', ['number']);
@@ -146,6 +147,10 @@ createModule().then((M) => {
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+  // التوسيط يتم من الصفحة صراحة عند التحميل، ثم حصر الكاميرا ورسم أول إطار
+  center();
+  zoomSet(0.5);
+  clamp(innerWidth, innerHeight);
   addEventListener('resize', resize);
   resize();
 });
