@@ -32,6 +32,7 @@ createModule().then((M) => {
   const pan = M.cwrap('camera_pan', null, ['number', 'number']);
   const clamp = M.cwrap('camera_clamp', null, ['number', 'number']);
   const focusTile = M.cwrap('camera_focus_tile', null, ['number', 'number']);
+  const gameInit = M.cwrap('game_init', null, []);
   const entityCount = M.cwrap('entity_count', 'number', []);
   const entityX = M.cwrap('entity_x', 'number', ['number']);
   const entityY = M.cwrap('entity_y', 'number', ['number']);
@@ -149,6 +150,8 @@ createModule().then((M) => {
   }
   requestAnimationFrame(tick);
   // التوسيط يتم من الصفحة صراحة عند التحميل، ثم حصر الكاميرا ورسم أول إطار
+  // تهيئة اللعبة أولًا (الخريطة والكيانات والزوم)، ثم اختيار نقطة البداية
+  gameInit();
   // البداية: على مقر الفريق الأول إن وُجد، وإلا على مركز الخريطة
   let start = size / 2, startY = size / 2;
   for (let i = 0; i < entityCount(); i++) {
