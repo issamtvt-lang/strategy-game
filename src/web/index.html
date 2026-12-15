@@ -11,6 +11,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="ver" style="position:fixed;left:8px;bottom:6px;color:#e8e8e8;font:12px monospace;opacity:.7;pointer-events:none">__BUILD__</div>
 <script src="strategy.js"></script>
 <script>
 const TERRAIN_COLORS = ['#8a9a5b', '#2f6f8f', '#3b5a2a'];
@@ -40,6 +41,8 @@ createModule().then((M) => {
   const entityTeam = M.cwrap('entity_team', 'number', ['number']);
   const entitySelected = M.cwrap('entity_selected', 'number', ['number']);
   const selectAt = M.cwrap('select_at', 'number', ['number', 'number', 'number', 'number']);
+  const commandMove = M.cwrap('command_move_at', 'number', ['number', 'number', 'number', 'number']);
+  const gameUpdate = M.cwrap('game_update', 'number', ['number']);
 
   function resize() {
     cv.width = innerWidth * devicePixelRatio;
@@ -105,6 +108,12 @@ createModule().then((M) => {
     for (const i of order) drawEntity(i, w, h, z);
   }
 
+  // الزر الأيمن يصدر أمر حركة للوحدات المحددة
+  cv.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    commandMove(e.clientX, e.clientY, innerWidth, innerHeight);
+  });
+
   // النقر يحدد الكيان تحت المؤشر
   cv.addEventListener('click', (e) => {
     selectAt(e.clientX, e.clientY, innerWidth, innerHeight);
@@ -135,6 +144,7 @@ createModule().then((M) => {
   function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    const moving = gameUpdate(dt);
     let dx = 0, dy = 0;   // الاتجاه الذي تتحرك إليه الرؤية على الشاشة
     if (held.has('arrowleft') || held.has('a') || (mouseX >= 0 && mouseX < EDGE)) dx += 1;
     if (held.has('arrowright') || held.has('d') || (mouseX >= 0 && mouseX > innerWidth - EDGE)) dx -= 1;
@@ -146,6 +156,7 @@ createModule().then((M) => {
       clamp(innerWidth, innerHeight);
       draw();
     }
+    if (moving > 0) draw();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);

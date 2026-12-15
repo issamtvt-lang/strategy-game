@@ -1,5 +1,6 @@
 // نموذج المتصفح: خريطة 64x64 مع كيانات مبسطة (وحدات ومبانٍ) تُرسم بالمربعات.
 #include <algorithm>
+#include <cmath>
 #include <vector>
 #include "map.h"
 
@@ -19,6 +20,9 @@ struct Entity {
     Kind kind;
     int team;      // 0 = الفريق الأول، 1 = الفريق الثاني
     bool selected;
+    float tx = 0.0f;   // الهدف (إحداثيات البلاطة) عند أمر الحركة
+    float ty = 0.0f;
+    bool moving = false;
 };
 
 struct Size {
@@ -88,6 +92,55 @@ int select_at_impl(float sx, float sy, float screenW, float screenH) {
     return best;
 }
 
+// سرعة الوحدة بالبلاطات في الثانية، والمباني صفر
+float speed_of(Kind k) {
+    switch (k) {
+        case Kind::Infantry: return 2.0f;
+        case Kind::Vehicle:  return 3.0f;
+        default:             return 0.0f;
+    }
+}
+
+// أمر الحركة: الوحدات المحددة المتحركة تتجه إلى البلاطة تحت المؤشر. يعيد عدد الوحدات المأمورة.
+int command_move_impl(float sx, float sy, float screenW, float screenH) {
+    float tx = 0.0f, ty = 0.0f;
+    game::screenToTile(sx, sy, g_camera, screenW, screenH, tx, ty);
+    const float maxT = static_cast<float>(game::kMapSize - 1);
+    tx = std::min(std::max(tx, 0.0f), maxT);
+    ty = std::min(std::max(ty, 0.0f), maxT);
+    int count = 0;
+    for (auto& e : g_entities) {
+        if (e.selected && speed_of(e.kind) > 0.0f) {
+            e.tx = tx;
+            e.ty = ty;
+            e.moving = true;
+            ++count;
+        }
+    }
+    return count;
+}
+
+// تحريك الوحدات نحو أهدافها. يعيد عدد الوحدات التي كانت تتحرك في هذا الإطار.
+int update_impl(float dt) {
+    int active = 0;
+    for (auto& e : g_entities) {
+        if (!e.moving) continue;
+        ++active;
+        const float dx = e.tx - e.x, dy = e.ty - e.y;
+        const float dist = std::sqrt(dx * dx + dy * dy);
+        const float step = speed_of(e.kind) * dt;
+        if (dist <= step) {
+            e.x = e.tx;
+            e.y = e.ty;
+            e.moving = false;
+        } else {
+            e.x += dx / dist * step;
+            e.y += dy / dist * step;
+        }
+    }
+    return active;
+}
+
 bool valid(int i) { return i >= 0 && i < static_cast<int>(g_entities.size()); }
 
 }  // namespace
@@ -151,6 +204,12 @@ EMSCRIPTEN_KEEPALIVE int entity_selected(int i) { return (valid(i) && g_entities
 EMSCRIPTEN_KEEPALIVE int select_at(float sx, float sy, float screenW, float screenH) {
     return select_at_impl(sx, sy, screenW, screenH);
 }
+
+EMSCRIPTEN_KEEPALIVE int command_move_at(float sx, float sy, float screenW, float screenH) {
+    return command_move_impl(sx, sy, screenW, screenH);
+}
+
+EMSCRIPTEN_KEEPALIVE int game_update(float dt) { return update_impl(dt); }
 
 }  // extern "C"
 
