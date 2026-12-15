@@ -17,7 +17,8 @@ const TERRAIN_COLORS = ['#8a9a5b', '#2f6f8f', '#3b5a2a'];
 const TILE_HALF_W = 32, TILE_HALF_H = 20;
 const TEAM_COLORS = ['#3a7bd5', '#c0392b'];
 // أبعاد المربعات بالبكسل قبل التكبير، بنفس ترتيب Kind في C++
-const KIND_SIZE = [[8, 16], [18, 14], [40, 28], [48, 30], [28, 22]];
+const KIND_SIZE = [[8, 16], [18, 14], [40, 28], [48, 30], [28, 22], [40, 32]];
+const KIND_HQ = 5;   // نوع المقر في C++
 
 createModule().then((M) => {
   const cv = document.getElementById('c');
@@ -30,7 +31,7 @@ createModule().then((M) => {
   const zoomGet = M.cwrap('camera_zoom_get', 'number', []);
   const pan = M.cwrap('camera_pan', null, ['number', 'number']);
   const clamp = M.cwrap('camera_clamp', null, ['number', 'number']);
-  const center = M.cwrap('camera_center', null, []);
+  const focusTile = M.cwrap('camera_focus_tile', null, ['number', 'number']);
   const entityCount = M.cwrap('entity_count', 'number', []);
   const entityX = M.cwrap('entity_x', 'number', ['number']);
   const entityY = M.cwrap('entity_y', 'number', ['number']);
@@ -148,8 +149,16 @@ createModule().then((M) => {
   }
   requestAnimationFrame(tick);
   // التوسيط يتم من الصفحة صراحة عند التحميل، ثم حصر الكاميرا ورسم أول إطار
-  center();
-  zoomSet(0.5);
+  // البداية: على مقر الفريق الأول إن وُجد، وإلا على مركز الخريطة
+  let start = size / 2, startY = size / 2;
+  for (let i = 0; i < entityCount(); i++) {
+    if (entityKind(i) === KIND_HQ && entityTeam(i) === 0) {
+      start = entityX(i);
+      startY = entityY(i);
+      break;
+    }
+  }
+  focusTile(start, startY);
   clamp(innerWidth, innerHeight);
   addEventListener('resize', resize);
   resize();

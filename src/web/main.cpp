@@ -11,7 +11,7 @@
 
 namespace {
 
-enum class Kind : int { Infantry = 0, Vehicle = 1, Barracks = 2, Factory = 3, Defense = 4 };
+enum class Kind : int { Infantry = 0, Vehicle = 1, Barracks = 2, Factory = 3, Defense = 4, Headquarters = 5 };
 
 struct Entity {
     float x;       // موقع مركز المربع بإحداثيات الخلايا
@@ -33,6 +33,7 @@ Size size_of(Kind k) {
         case Kind::Barracks: return {40.0f, 28.0f};
         case Kind::Factory:  return {48.0f, 30.0f};
         case Kind::Defense:  return {28.0f, 22.0f};
+        case Kind::Headquarters: return {40.0f, 32.0f};
     }
     return {10.0f, 10.0f};
 }
@@ -114,10 +115,10 @@ EMSCRIPTEN_KEEPALIVE float tile_screen_y(float tx, float ty, float screenW, floa
 
 EMSCRIPTEN_KEEPALIVE void camera_zoom_set(float z) { g_camera.setZoom(z); }
 EMSCRIPTEN_KEEPALIVE float camera_zoom_get() { return g_camera.zoom; }
-// يضع مركز الخريطة في مركز الشاشة. الإزاحة قبل التكبير، لذلك لا تعتمد على الزوم.
-EMSCRIPTEN_KEEPALIVE void camera_center() {
-    g_camera.panX = 0.0f;
-    g_camera.panY = -static_cast<float>(game::kMapSize) * game::kTileHeight * 0.5f;
+// يضع البلاطة (tx, ty) في مركز الشاشة. الإزاحة قبل التكبير، لذلك لا تعتمد على الزوم.
+EMSCRIPTEN_KEEPALIVE void camera_focus_tile(float tx, float ty) {
+    g_camera.panX = -(tx - ty) * (game::kTileWidth * 0.5f);
+    g_camera.panY = -(tx + ty) * (game::kTileHeight * 0.5f);
 }
 
 EMSCRIPTEN_KEEPALIVE void camera_pan(float dx, float dy) {
