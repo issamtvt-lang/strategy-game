@@ -6,11 +6,13 @@
 <title>نموذج اللعبة</title>
 <style>
   html, body { margin: 0; height: 100%; background: #1e2a33; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: default; }
+  #ver { position: fixed; left: 8px; bottom: 6px; color: rgba(255,255,255,0.6); font: 12px monospace; pointer-events: none; direction: ltr; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="ver">build __BUILD__</div>
 <script src="strategy.js"></script>
 <script>
 const TERRAIN_COLORS = ['#8a9a5b', '#2f6f8f', '#3b5a2a'];
@@ -40,6 +42,10 @@ createModule().then((M) => {
   const entityTeam = M.cwrap('entity_team', 'number', ['number']);
   const entitySelected = M.cwrap('entity_selected', 'number', ['number']);
   const selectAt = M.cwrap('select_at', 'number', ['number', 'number', 'number', 'number']);
+  const selectBox = M.cwrap('select_box', 'number', ['number', 'number', 'number', 'number', 'number', 'number']);
+  const orderMove = M.cwrap('order_move', 'number', ['number', 'number', 'number', 'number']);
+  const worldUpdate = M.cwrap('world_update', null, ['number']);
+  let drag = null;   // سحب الفأرة للتحديد: {x0,y0,x1,y1,moved}
 
   function resize() {
     cv.width = innerWidth * devicePixelRatio;
@@ -103,12 +109,36 @@ createModule().then((M) => {
     for (let i = 0; i < entityCount(); i++) order.push(i);
     order.sort((a, b) => (entityX(a) + entityY(a)) - (entityX(b) + entityY(b)));
     for (const i of order) drawEntity(i, w, h, z);
+    // مستطيل التحديد أثناء السحب
+    if (drag && drag.moved) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1),
+                     Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
+      ctx.setLineDash([]);
+    }
   }
 
-  // النقر يحدد الكيان تحت المؤشر
-  cv.addEventListener('click', (e) => {
-    selectAt(e.clientX, e.clientY, innerWidth, innerHeight);
+  // السحب بزر الفأرة الأيسر يحدد الوحدات داخل المستطيل، والنقر بدون سحب يحدد وحدة واحدة
+  cv.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    drag = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, moved: false };
+  });
+  cv.addEventListener('mouseup', (e) => {
+    if (!drag) return;
+    if (drag.moved) {
+      selectBox(drag.x0, drag.y0, e.clientX, e.clientY, innerWidth, innerHeight);
+    } else {
+      selectAt(e.clientX, e.clientY, innerWidth, innerHeight);
+    }
+    drag = null;
     draw();
+  });
+  // النقر الأيمن يرسل الوحدات المحددة إلى المكان
+  cv.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    orderMove(e.clientX, e.clientY, innerWidth, innerHeight);
   });
 
   // التحريك: بوضع المؤشر عند حافة الشاشة أو بالأسهم/WASD. السحب مخصص للتحديد لاحقًا.
@@ -121,7 +151,13 @@ createModule().then((M) => {
   });
   addEventListener('keyup', (e) => held.delete(e.key.toLowerCase()));
   addEventListener('blur', () => { held.clear(); mouseX = mouseY = -1; });
-  cv.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+  cv.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    if (drag) {
+      drag.x1 = e.clientX; drag.y1 = e.clientY;
+      if (Math.hypot(drag.x1 - drag.x0, drag.y1 - drag.y0) > 5) drag.moved = true;
+    }
+  });
   cv.addEventListener('mouseleave', () => { mouseX = mouseY = -1; });
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -140,12 +176,13 @@ createModule().then((M) => {
     if (held.has('arrowright') || held.has('d') || (mouseX >= 0 && mouseX > innerWidth - EDGE)) dx -= 1;
     if (held.has('arrowup') || held.has('w') || (mouseY >= 0 && mouseY < EDGE)) dy += 1;
     if (held.has('arrowdown') || held.has('s') || (mouseY >= 0 && mouseY > innerHeight - EDGE)) dy -= 1;
+    worldUpdate(dt);
     if (dx || dy) {
       const k = SPEED * dt / zoomGet();
       pan(dx * k, dy * k);
       clamp(innerWidth, innerHeight);
-      draw();
     }
+    draw();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
