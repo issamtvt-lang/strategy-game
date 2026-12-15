@@ -15,6 +15,9 @@
 <script>
 const TERRAIN_COLORS = ['#8a9a5b', '#2f6f8f', '#3b5a2a'];
 const TILE_HALF_W = 32, TILE_HALF_H = 20;
+const TEAM_COLORS = ['#3a7bd5', '#c0392b'];
+// أبعاد المربعات بالبكسل قبل التكبير، بنفس ترتيب Kind في C++
+const KIND_SIZE = [[8, 16], [18, 14], [40, 28], [48, 30], [28, 22]];
 
 createModule().then((M) => {
   const cv = document.getElementById('c');
@@ -27,6 +30,13 @@ createModule().then((M) => {
   const zoomGet = M.cwrap('camera_zoom_get', 'number', []);
   const pan = M.cwrap('camera_pan', null, ['number', 'number']);
   const clamp = M.cwrap('camera_clamp', null, ['number', 'number']);
+  const entityCount = M.cwrap('entity_count', 'number', []);
+  const entityX = M.cwrap('entity_x', 'number', ['number']);
+  const entityY = M.cwrap('entity_y', 'number', ['number']);
+  const entityKind = M.cwrap('entity_kind', 'number', ['number']);
+  const entityTeam = M.cwrap('entity_team', 'number', ['number']);
+  const entitySelected = M.cwrap('entity_selected', 'number', ['number']);
+  const selectAt = M.cwrap('select_at', 'number', ['number', 'number', 'number', 'number']);
 
   function resize() {
     cv.width = innerWidth * devicePixelRatio;
@@ -50,6 +60,28 @@ createModule().then((M) => {
     ctx.stroke();
   }
 
+  // يرسم كيانًا كمربع ملون، قاعدته عند موقعه على الخريطة
+  function drawEntity(i, w, h, z) {
+    const sx = tileX(entityX(i), entityY(i), w, h);
+    const sy = tileY(entityX(i), entityY(i), w, h);
+    const k = entityKind(i);
+    const bw = KIND_SIZE[k][0] * z, bh = KIND_SIZE[k][1] * z;
+    const left = sx - bw / 2, top = sy - bh;
+    const color = TEAM_COLORS[entityTeam(i)];
+    ctx.fillStyle = color;
+    ctx.fillRect(left, top, bw, bh);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(left, top, bw, bh / 3);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.strokeRect(left, top, bw, bh);
+    if (entitySelected(i)) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeRect(left - 3, top - 3, bw + 6, bh + 6);
+      ctx.lineWidth = 1;
+    }
+  }
+
   function draw() {
     const w = innerWidth, h = innerHeight;
     const z = zoomGet();
@@ -63,7 +95,18 @@ createModule().then((M) => {
         if (y >= 0 && y < size) drawTile(x, y, w, h, z);
       }
     }
+    // الكيانات مرتبة من الخلف إلى الأمام حسب x + y
+    const order = [];
+    for (let i = 0; i < entityCount(); i++) order.push(i);
+    order.sort((a, b) => (entityX(a) + entityY(a)) - (entityX(b) + entityY(b)));
+    for (const i of order) drawEntity(i, w, h, z);
   }
+
+  // النقر يحدد الكيان تحت المؤشر
+  cv.addEventListener('click', (e) => {
+    selectAt(e.clientX, e.clientY, innerWidth, innerHeight);
+    draw();
+  });
 
   // التحريك: بوضع المؤشر عند حافة الشاشة أو بالأسهم/WASD. السحب مخصص للتحديد لاحقًا.
   const EDGE = 32;          // عرض منطقة الحافة بالبكسل
