@@ -1715,7 +1715,35 @@ function drawHQ(e,zf,s,A){
     g.drawImage(im,cx-dw/2+ax*sx-lw/2,by-dh+ay*sy-lh/2,lw,lh);
   }
 }
+/* صور مقصوصة مع زاويتها الأمامية ومواقع إضاءاتها: لكل مبنى حجمه وشكله (scale) */
+const SPR={
+  refinery:{dir:'art/refinery/',base:'refinery_bright.png',scale:1.8,size:[1045,935],front:[487,932],lights:[[717,147],[940,468],[110,497],[255,582],[701,597],[424,678],[553,682]]},
+  power:{dir:'art/power/',base:'power_bright.png',scale:2.0,size:[934,843],front:[466,840],lights:[[642,49],[742,307],[204,332],[435,463],[470,464]]},
+  factory:{dir:'art/factory/',base:'factory_bright.png',scale:1.4,size:[877,695],front:[404,692],lights:[[472,20],[842,219],[35,248],[854,295],[666,397],[403,445],[339,505],[466,509]]},
+  tech:{dir:'art/tech/',base:'tech_bright.png',scale:2.2,size:[874,883],front:[435,880],lights:[[313,51],[426,133],[437,328]]},
+  barracks:{dir:'art/barracks/',base:'barracks_bright.png',scale:1.8,size:[993,771],front:[469,768],lights:[[82,357],[426,546],[503,554],[912,328]]}
+};
+function sprArt(type){
+  if(!ART.on())return null;const c=SPR[type],b=ART.first([c.dir+c.base]);if(!b)return null;
+  const L=[];
+  for(let i=1;i<=c.lights.length;i++){const lit=ART.first([c.dir+'lights/light_'+i+'_lit.png']),un=ART.first([c.dir+'lights/light_'+i+'_unlit.png']);if(!lit||!un)return null;L.push([lit,un])}
+  return {b,L,c};
+}
+function drawSpr(e,zf,s,A){
+  const t=performance.now()/1000,c=A.c,im=hqTint(A.b,s.col);
+  const dw=(e.w+e.h)*32*c.scale,k=dw/c.size[0],dh=c.size[1]*k;
+  const fx=(e.x-e.y)*32+(e.w-e.h)*32,fy=(e.x+e.w+e.y+e.h)*KY;
+  const ox=fx-c.front[0]*k,oy=fy-c.front[1]*k;
+  g.drawImage(im,ox,oy,c.size[0]*k,dh);
+  const lw=36*k;
+  for(let i=0;i<c.lights.length;i++){
+    const on=Math.sin(t*3.2+i*1.3)>0,lim=(on?A.L[i][0]:A.L[i][1]).im;
+    const [ax,ay]=c.lights[i];
+    g.drawImage(lim,ox+ax*k-lw/2,oy+ay*k-lw/2,lw,lw);
+  }
+}
 function drawBldg(e,zf,iconCol){
+  if(SPR[e.type]&&!iconCol){const A=sprArt(e.type);if(A){drawSpr(e,zf,S[e.side],A);return}}
   if(e.type==='hq'&&!iconCol){const A=hqArt();if(A){drawHQ(e,zf,S[e.side],A);return}}
   const s=iconCol||S[e.side],col=s.col,dk=s.dk,{x,y,w,h}=e,Z=v=>v*zf,wl=WALL,spr=artB(e,s);
   const bx=(a,b,c,d,z0,z1,top,l,r)=>box(a,b,c,d,Z(z0),Z(z1),top,l,r);
