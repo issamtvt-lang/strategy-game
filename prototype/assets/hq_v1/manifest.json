@@ -1,0 +1,90 @@
+{
+ "base": {
+  "bright": "hq_bright.png",
+  "dim": "hq_dim.png",
+  "size": [
+   1152,
+   864
+  ]
+ },
+ "lights": [
+  {
+   "id": 1,
+   "anchor": [
+    991,
+    441
+   ],
+   "size": [
+    36,
+    36
+   ],
+   "lit": "lights/light_1_lit.png",
+   "unlit": "lights/light_1_unlit.png"
+  },
+  {
+   "id": 2,
+   "anchor": [
+    163,
+    461
+   ],
+   "size": [
+    36,
+    36
+   ],
+   "lit": "lights/light_2_lit.png",
+   "unlit": "lights/light_2_unlit.png"
+  },
+  {
+   "id": 3,
+   "anchor": [
+    803,
+    516
+   ],
+   "size": [
+    36,
+    36
+   ],
+   "lit": "lights/light_3_lit.png",
+   "unlit": "lights/light_3_unlit.png"
+  },
+  {
+   "id": 4,
+   "anchor": [
+    310,
+    525
+   ],
+   "size": [
+    36,
+    36
+   ],
+   "lit": "lights/light_4_lit.png",
+   "unlit": "lights/light_4_unlit.png"
+  },
+  {
+   "id": 5,
+   "anchor": [
+    479,
+    597
+   ],
+   "size": [
+    36,
+    36
+   ],
+   "lit": "lights/light_5_lit.png",
+   "unlit": "lights/light_5_unlit.png"
+  },
+  {
+   "id": 6,
+   "anchor": [
+    606,
+    600
+   ],
+   "size": [
+    36,
+    36
+   ],
+   "lit": "lights/light_6_lit.png",
+   "unlit": "lights/light_6_unlit.png"
+  }
+ ]
+}
