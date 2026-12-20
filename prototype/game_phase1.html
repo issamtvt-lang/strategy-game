@@ -1629,8 +1629,7 @@ const DIRN=['north','north-east','east','south-east','south','south-west','west'
 function artB(e,s){if(!ART.on())return null;const t=e.type,c=s.cid;return ART.first(c?['art/buildings/'+c+'/'+t+'.png','art/buildings/'+t+'.png']:['art/buildings/'+t+'.png'])}
 function artU(u,s,icon){
   if(!ART.on())return null;const t=u.type,di=icon?3:((Math.round((u.ang*180/Math.PI-225)/45)%8)+8)%8;
-  if(t==='rifle')return ART.first(['art/units/rifle/walk/'+DIRN[di]+'/0.png']); /* صورة الأساس = إطار المشي الأول (البندقية داخلها) */
-  if(t==='rifle')return ART.first(['art/units/rifle/walk/'+DIRN[di]+'/0.png']); /* صورة الأساس = إطار المشي الأول (البندقية داخلها) */
+  if(t==='rifle')return ART.first(['art/units/rifle/body/'+DIRN[di]+'/0.png']); /* صورة الأساس: إطار المشي الأول بدون بندقية */
   return ART.first(['art/units/'+t+'/'+DIRN[di]+'.png','art/units/'+t+'.png']);
 }
 function drawSprB(e,v,s,zf){
@@ -1653,7 +1652,7 @@ function walkDraw(im,cx,by,dw,dh,ph,mv,di){
 function rifleFrame(u,di,mv){
   let url=null;
   if(u.fireT!=null&&G.t-u.fireT<.35)url='art/units/rifle/fire/'+DIRN[di]+'/'+(Math.floor((G.t-u.fireT)*14)%4)+'.png';
-  else if(mv)url='art/units/rifle/walk/'+DIRN[di]+'/'+(Math.floor(G.t*10+(u.id||0))%8)+'.png';
+  else if(mv)url='art/units/rifle/body/'+DIRN[di]+'/'+(Math.floor(G.t*10+(u.id||0))%8)+'.png';
   if(!url)return null;const f=ART.get(url);return f.st===1?f:null;
 }
 /* صف أسفل القدمين في صورة الجندي (من 192) لكل اتجاه: يلامس به الأرض بدقة مهما كان هامش الصورة */
@@ -1675,6 +1674,9 @@ function drawSprU(u,v,s,icon){
   /* البندقية الآن مرسومة داخل صور الجندي، فلا نرسمها بالكود فوقها */
   if(fv)g.drawImage(imF,sx-dw/2,by2-dh,dw,dh);
   else walkDraw(im,sx,by2,dw,dh,ph,mv,di);
+  /* البندقية: صورة منفصلة لكل اتجاه فوق جسم الجندي، على مستوى الصدر */
+  const gn=u.type==='rifle'&&!icon?ART.first(['art/units/rifle/gun/'+DIRN[di]+'.png']):null;
+  if(gn){const gw=dw*.9,gh=gw*gn.im.height/gn.im.width;g.drawImage(gn.im,sx-gw/2,by-dh*.5-gh/2,gw,gh)}
 }
 
 /* ظل المباني: نفس اتجاه ظلال الأشجار والجبال في الخريطة (الضوء من أعلى اليسار، فالظل يسقط إلى اليمين وقليلاً للأسفل) */
